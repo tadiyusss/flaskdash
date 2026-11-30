@@ -168,11 +168,10 @@ class TestForgotPassword:
         monkeypatch.setattr("core.extensions.mail.send", lambda message: sent.append(message))
 
         response = anon_client.post("/dashboard/forgot-password", data={"email": member.email})
-
         assert response.status_code == 200
         assert len(sent) == 1
         assert sent[0].recipients == [member.email]
-        assert "reset-password" in sent[0].body
+        assert "reset-password" in sent[0].html
 
     def test_unknown_email_sends_nothing_but_says_it_did(self, app, anon_client, monkeypatch):
         """User enumeration is prevented by returning the same message."""
@@ -197,15 +196,10 @@ class TestForgotPassword:
         assert b"Failed to send email" in response.data
 
     def test_invalid_email_format_is_rejected(self, anon_client):
-        """The form rejects it, but ``forgot-password.html`` renders no errors.
-
-        Consequence: submitting a malformed address looks like a no-op to the
-        user -- the page simply re-renders with an empty field and no message.
-        """
         response = anon_client.post("/dashboard/forgot-password", data={"email": "nope"})
         assert response.status_code == 200
-        assert b"Enter a valid email" not in response.data
-        assert b"fd-auth-error" not in response.data
+        assert b"Enter a valid email" in response.data
+        assert b"fd-auth-error" in response.data
 
 
 class TestResetPassword:

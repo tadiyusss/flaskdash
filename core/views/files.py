@@ -8,6 +8,7 @@ import os
 from hashlib import sha256
 import uuid
 from core.route import core
+from core.defaults import MEDIA_FOLDER
 
 @core.route('/files/<string:uid>/delete', methods=['GET'])
 @login_required
@@ -22,7 +23,7 @@ def delete_file(uid):
         db.session.commit()
     else:
 
-        upload_folder = os.path.join(core.static_folder, 'uploads')
+        upload_folder = os.path.join(MEDIA_FOLDER, 'uploads')
         file_path = os.path.join(upload_folder, file_upload.absolute_filename)
         if os.path.exists(file_path):
             os.remove(file_path)
@@ -39,11 +40,10 @@ def files():
         
     if form.validate_on_submit():
         
-        upload_folder = os.path.join(core.static_folder, 'uploads')
+        upload_folder = os.path.join(MEDIA_FOLDER, 'uploads')
         if not os.path.exists(upload_folder):
             os.makedirs(upload_folder)
             
-
         file = form.file.data
         file_hash = sha256(file.read()).hexdigest()
         file.seek(0) 

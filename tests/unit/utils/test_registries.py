@@ -45,20 +45,6 @@ class TestSettingsRegistry:
         names = [category.name for category in get_registered_categories()]
         assert "site_settings" in names
 
-    def test_registry_accumulates_on_every_create_app(self, app):
-        """Regression: ``register_category`` always appends to the global list.
-
-        ``create_app`` therefore duplicates the category on every call, which
-        makes ``/dashboard/settings`` render one extra card per app instance
-        built in the process (visible as duplicate form submits).
-        """
-        before = len(get_registered_categories())
-        from core import create_app
-        from config import TestingConfig
-
-        create_app(TestingConfig)
-        assert len(get_registered_categories()) == before + 1
-
     def test_setting_item_carries_metadata(self):
         item = SettingItem(
             key="demo_key",

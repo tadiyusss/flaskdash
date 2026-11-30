@@ -61,7 +61,8 @@ class TestAnonymousAccess:
 class TestAdministratorAccess:
     @pytest.mark.parametrize("url", ADMIN_PAGES)
     def test_administrator_reaches_admin_pages(self, admin_client, url):
-        assert admin_client.get(url).status_code == 200
+        response = admin_client.get(url)
+        assert response.status_code == 200
 
     def test_dashboard_shows_analytics(self, admin_client):
         body = admin_client.get("/dashboard/home").get_data(as_text=True)
@@ -126,7 +127,7 @@ class TestUserListing:
         assert f">{admin.username}<" not in body
 
     def test_empty_state_is_rendered(self, admin_client):
-        assert "No users found" in admin_client.get("/dashboard/users").get_data(as_text=True)
+        assert "No other users yet. Create one to get started" in admin_client.get("/dashboard/users").get_data(as_text=True)
 
     def test_user_rows_are_html_escaped(self, app, admin_client):
         factories.make_user(app, username="<script>alert(1)</script>")

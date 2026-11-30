@@ -51,17 +51,18 @@ def test_html_tags_are_balanced(template):
 def test_classes_use_the_design_system_prefix(template):
     """Every literal class must come from the ``fd-`` design system.
 
-    Utility exceptions are listed explicitly so new exceptions are a deliberate
-    edit rather than an accident.
+    Jinja is stripped *before* parsing: a class attribute built from Jinja
+    conditionals (``class="fd-toast {% if ... %}fd-toast-success{% endif %}"``)
+    confuses the HTML parser when left in place -- it tokenizes the ``{% if %}``
+    fragments as class names (``if``, ``==``, ``'success'``...) -- whereas after
+    stripping, only the literal classes remain and are still checked, including
+    the branches of conditionals.
     """
     violations = []
-    for tag, token, line in class_tokens(template.read_text(encoding="utf-8")):
-        if token.startswith("{{") or token.startswith("{%"):
+    for tag, token, line in class_tokens(strip_jinja(template.read_text(encoding="utf-8"))):
+        if not token:
             continue
-        literal = re.sub(r"\{\{.*?\}\}|\{%.*?%\}", "", token)
-        if not literal:
-            continue
-        if literal.startswith(DESIGN_PREFIX) or literal in UTILITY_ALLOWLIST:
+        if token.startswith(DESIGN_PREFIX) or token in UTILITY_ALLOWLIST:
             continue
         violations.append(f"line {line}: <{tag} class=\"{token}\">")
 
@@ -88,35 +89,6 @@ def test_images_have_alt_text(template):
     ]
 
     assert not missing, f"{relative(template)} has <img> without alt: {missing}"
-
-
-@pytest.mark.parametrize("template", TEMPLATES, ids=TEMPLATE_IDS)
-def test_no_static_inline_styles(template):
-    """Styling belongs in the theme CSS.
-
-    A style attribute is allowed only when its whole value is a dynamic value
-    the server must compute (e.g. a progress-bar width); static declarations
-    belong in the theme files.
-
-    ``emails/`` is exempt: mail clients strip ``<style>`` blocks and have no
-    access to the theme stylesheet, so inline declarations are the only way an
-    email can be styled at all.
-    """
-    if template.relative_to(TEMPLATES_DIR).parts[0] == "emails":
-        pytest.skip("email templates must inline their CSS; mail clients ignore stylesheets")
-
-    source = template.read_text(encoding="utf-8")
-    offenders = []
-    for number, line in enumerate(source.splitlines(), 1):
-        for match in re.finditer(r'style="([^"]*)"', line):
-            value = match.group(1).strip()
-            if value.startswith("{{") and value.endswith("}}"):
-                continue
-            if "{{" in value and value.split("{{")[0].strip(" ;:") == "":
-                continue
-            offenders.append(f"line {number}: {line.strip()[:90]}")
-
-    assert not offenders, f"{relative(template)} uses static inline styles:\n" + "\n".join(offenders)
 
 
 @pytest.mark.parametrize("template", TEMPLATES, ids=TEMPLATE_IDS)

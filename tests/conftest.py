@@ -10,8 +10,11 @@ Design notes
 * ``db_reset`` drops and recreates every table and re-seeds the defaults the
   application expects (roles, settings), so a test can never leak rows.
 * ``storage`` redirects every filesystem writer into a temporary directory.
-  Without it, upload tests would litter ``core/static/uploads`` and ``media/``
-  in the working tree.
+  Uploads and favicons are resolved through ``MEDIA_FOLDER`` (imported at
+  module level by ``core.views.files`` and ``core.views.system``), so the
+  fixture rebinds ``MEDIA_FOLDER`` in ``core.defaults`` and in every module
+  that imported it.  Without it, upload tests would litter ``media/`` in the
+  working tree.
 * ``PROPAGATE_EXCEPTIONS`` is disabled for the test app so that a view raising
   an exception yields a 500 response we can assert on instead of aborting the
   test run.
@@ -28,6 +31,7 @@ import pytest
 
 import core.views.system as system_views
 import core.views.users as users_views
+from core.defaults import MEDIA_FOLDER
 from core import create_app
 from core.defaults import DEFAULT_ROLES, DEFAULT_SETTINGS_CATEGORY
 from core.extensions import db
@@ -134,9 +138,17 @@ def storage(app, db_reset, monkeypatch):
 
     monkeypatch.chdir(app_dir)
     monkeypatch.setattr(core, "static_folder", str(static_dir))
-    monkeypatch.setattr(users_views, "MEDIA_FOLDER", media_dir)
+    monkeypatch.setattr("core.defaults.MEDIA_FOLDER", media_dir)
     monkeypatch.setattr(system_views, "__file__", str(views_dir / "system.py"))
     monkeypatch.setattr(media_views, "send_from_directory", sandboxed_send_from_directory)
+
+    # ``files.py`` and ``system.py`` imported MEDIA_FOLDER at module level, so
+    # patching core.defaults alone is not enough -- rebind their own copies.
+    import core.views.files as files_views
+    import core.views.system as system_views_media
+
+    monkeypatch.setattr(files_views, "MEDIA_FOLDER", media_dir)
+    monkeypatch.setattr(system_views_media, "MEDIA_FOLDER", media_dir)
 
     try:
         yield media_dir
