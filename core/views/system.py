@@ -1,6 +1,6 @@
 from core.route import system
 from flask import g, send_file, abort
-from pathlib import Path
+from core.defaults import MEDIA_FOLDER
 
 @system.route('/favicon.ico')
 def show_favicon():
@@ -10,9 +10,7 @@ def show_favicon():
     if filename == "" or filename is None:
         abort(404)
 
-    media_folder = Path(__file__).resolve().parent.parent.parent / 'media'
-
-    file_path = media_folder / filename
+    file_path = MEDIA_FOLDER / filename
     if not file_path.exists():
         abort(404)
 

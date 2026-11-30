@@ -10,7 +10,6 @@ import os
 
 import pytest
 
-from core.extensions import db
 from core.models.files import FileUpload
 from tests.support import factories
 from tests.support.http import upload
@@ -41,7 +40,7 @@ class TestUpload:
             assert row.uploaded_filename == "report.txt"
             assert row.file_hash == sha256(b"quarterly numbers").hexdigest()
 
-        stored = storage.parent / "core" / "static" / "uploads" / row.absolute_filename
+        stored = storage / "uploads" / row.absolute_filename
         assert stored.is_file()
         assert stored.read_bytes() == b"quarterly numbers"
 
@@ -64,7 +63,7 @@ class TestUpload:
             assert len(rows) == 2
             assert rows[0].absolute_filename == rows[1].absolute_filename
 
-        uploads = storage.parent / "core" / "static" / "uploads"
+        uploads = storage / "uploads"
         assert len(os.listdir(uploads)) == 1
 
     def test_empty_submission_creates_nothing(self, app, admin_client):
@@ -104,7 +103,7 @@ class TestUpload:
         with app.app_context():
             row = FileUpload.query.one()
 
-        response = admin_client.get(f"/dashboard/static/uploads/{row.absolute_filename}")
+        response = admin_client.get(f"/media/uploads/{row.absolute_filename}")
         assert response.status_code == 200
         assert response.data == b"readable"
 
@@ -115,7 +114,7 @@ class TestUpload:
         with app.app_context():
             row = FileUpload.query.one()
 
-        response = admin_client.get(f"/dashboard/static/uploads/{row.absolute_filename}")
+        response = admin_client.get(f"/media/uploads/{row.absolute_filename}")
 
         assert response.status_code == 200
         assert "text/html" in response.headers["Content-Type"]
@@ -133,7 +132,7 @@ class TestDelete:
             first_uid, second_uid = rows[0].uid, rows[1].uid
             blob = rows[0].absolute_filename
 
-        blob_path = storage.parent / "core" / "static" / "uploads" / blob
+        blob_path = storage / "uploads" / blob
 
         admin_client.get(f"/dashboard/files/{first_uid}/delete")
         assert blob_path.is_file(), "blob must survive while another row references it"

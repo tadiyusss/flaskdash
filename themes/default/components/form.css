@@ -48,7 +48,13 @@
         @apply cursor-pointer pr-[30px];
     }
 
-    .fd-input-group-field {
+    .fd-input-group-field,
+    .fd-input-group .fd-input-group-field,
+    .fd-auth-input-group .fd-input-group-field,
+    .fd-input-group:has(.fd-input-icon) .fd-input,
+    .fd-input-group:has(.fd-auth-input-icon) .fd-input,
+    .fd-auth-input-group:has(.fd-input-icon) .fd-input,
+    .fd-auth-input-group:has(.fd-auth-input-icon) .fd-input {
         @apply pl-9;
     }
 
