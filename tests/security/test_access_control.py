@@ -13,7 +13,6 @@ import pytest
 
 from core.extensions import db
 from core.models.users import User
-from core.route import core
 from core.views import auth as auth_views
 from core.views import extensions as extension_views
 from core.views import files as file_views

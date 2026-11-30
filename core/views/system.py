@@ -1,6 +1,5 @@
 from core.route import system
 from flask import g, send_file, abort
-from pathlib import Path
 from core.defaults import MEDIA_FOLDER
 
 @system.route('/favicon.ico')

@@ -6,8 +6,6 @@ import io
 
 import pytest
 
-from core.extensions import db
-from core.models.settings import Setting
 from core.models.users import Role
 from tests.support import factories
 from tests.support.constants import PNG_BYTES

@@ -10,7 +10,6 @@ import os
 
 import pytest
 
-from core.extensions import db
 from core.models.files import FileUpload
 from tests.support import factories
 from tests.support.http import upload

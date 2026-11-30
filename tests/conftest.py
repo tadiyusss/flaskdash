@@ -30,8 +30,6 @@ from pathlib import Path
 import pytest
 
 import core.views.system as system_views
-import core.views.users as users_views
-from core.defaults import MEDIA_FOLDER
 from core import create_app
 from core.defaults import DEFAULT_ROLES, DEFAULT_SETTINGS_CATEGORY
 from core.extensions import db

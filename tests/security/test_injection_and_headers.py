@@ -9,11 +9,10 @@ import pytest
 
 from core.extensions import db
 from core.models.files import FileUpload
-from core.models.settings import Setting
 from core.models.users import User
 from tests.support import factories
 from tests.support.constants import DEFAULT_PASSWORD
-from tests.support.http import flash_messages, upload
+from tests.support.http import upload
 
 
 pytestmark = pytest.mark.usefixtures("db_reset")

@@ -8,7 +8,6 @@ from core.extensions import db
 from core.models.users import Role, User, UserRole
 from tests.support import factories
 from tests.support.constants import DEFAULT_PASSWORD
-from tests.support.http import flash_messages, login
 
 
 pytestmark = pytest.mark.usefixtures("db_reset")

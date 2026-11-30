@@ -21,7 +21,6 @@ from core.forms.users import (
     ManageUserPasswordForm,
     build_manage_user_role_form,
 )
-from tests.support import factories
 from tests.support.constants import DEFAULT_PASSWORD, PNG_BYTES
 
 
