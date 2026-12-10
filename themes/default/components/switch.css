@@ -1,0 +1,54 @@
+@layer components {
+    .fd-switch {
+        position: relative;
+        display: inline-flex;
+        flex-shrink: 0;
+        cursor: pointer;
+        align-items: center;
+    }
+
+    .fd-switch-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        white-space: nowrap;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+        padding: 0;
+    }
+
+    .fd-switch-track {
+        @apply relative h-[22px] w-[38px] rounded-full border border-fd-line-2 bg-fd-surface transition-colors duration-150;
+    }
+
+    .fd-switch-track::after {
+        @apply absolute left-[2px] top-1/2 size-4 -translate-y-1/2 rounded-full bg-fd-bg ring-1 ring-fd-line-2 transition-transform duration-150;
+        content: "";
+    }
+
+    .fd-switch-input:checked + .fd-switch-track {
+        @apply border-fd-accent bg-fd-accent;
+    }
+
+    .fd-switch-input:checked + .fd-switch-track::after {
+        @apply translate-x-4;
+    }
+
+    .fd-switch-input:focus-visible + .fd-switch-track {
+        @apply ring-2 ring-fd-accent/45 ring-offset-2 ring-offset-fd-bg;
+    }
+
+    .fd-switch-input:disabled + .fd-switch-track {
+        @apply cursor-not-allowed opacity-45;
+    }
+
+    .fd-share-bar {
+        @apply flex h-1.5 w-full overflow-hidden rounded-full bg-fd-line;
+    }
+
+    .fd-share-segment {
+        @apply h-full bg-fd-accent;
+    }
+}

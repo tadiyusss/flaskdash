@@ -1,0 +1,96 @@
+{#
+    Reusable confirmation dialog for dashboard pages.
+
+    Import it, then call it inside a container that owns the Alpine state:
+
+        {% from "components/_confirmation_modal.html" import confirmation_modal %}
+
+        <div x-data="{ deleteOpen: false }">
+            <button type="button" class="fd-btn fd-btn-danger fd-btn-sm" @click="deleteOpen = true">Delete</button>
+
+            {{ confirmation_modal(
+                title="Delete member?",
+                subtitle="This action cannot be undone.",
+                body="Jane Doe will lose access to this workspace immediately.",
+                confirm_label="Delete member",
+                confirm_action=url_for('upscale.delete_member', member_uid=member.uid),
+                cancel_label="Keep member",
+                state="deleteOpen",
+                danger=true) }}
+        </div>
+
+    Pass `cancel_href` instead of relying on the default close behaviour when
+    cancelling should navigate (for example back to a listing page). Confirm can
+    also be a link via `confirm_href`, or run an Alpine expression via
+    `confirm_js`. When `confirm_action` is set the dialog submits a POST form;
+    pass `csrf_token=delete_form.csrf_token.current_token` (or `csrf_token()` if
+    the app enables Flask-WTF's CSRFProtect) so the route validates it.
+
+    The dialog is a fixed overlay from the theme's `fd-modal-*` components, so
+    including it does not change page flow, and pages that never import it are
+    unaffected. Give each dialog on one page a unique `state` and `modal_id`,
+    and call it at page level rather than inside another `<form>`.
+#}
+
+{% macro confirmation_modal(
+    title,
+    subtitle=none,
+    body=none,
+    confirm_label="Confirm",
+    confirm_href=none,
+    confirm_action=none,
+    confirm_method="post",
+    confirm_js=none,
+    cancel_label="Cancel",
+    cancel_href=none,
+    state="confirmationOpen",
+    modal_id=none,
+    danger=false,
+    csrf_token=none
+) -%}
+
+<form method="{{ confirm_method if confirm_action else 'post' }}"{% if confirm_action %} action="{{ confirm_action }}"{% endif %} class="fd-modal-container" role="dialog" aria-modal="true"{% if modal_id %} aria-labelledby="{{ modal_id }}-title"{% else %} aria-label="{{ title }}"{% endif %} x-show="{{ state }}" x-cloak @keydown.escape.window="{{ state }} = false"{% if not confirm_action %} @submit.prevent{% endif %}>
+    {% if csrf_token %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% endif %}
+    <div class="fd-modal-backdrop" @click="{{ state }} = false"></div>
+    <div class="fd-modal" @click.stop>
+        <div class="fd-modal-header">
+            <div>
+                <h2 class="fd-modal-title"{% if modal_id %} id="{{ modal_id }}-title"{% endif %}>{{ title }}</h2>
+                {% if subtitle %}
+                <p class="fd-modal-subtitle">{{ subtitle }}</p>
+                {% endif %}
+            </div>
+            <button type="button" class="fd-btn fd-btn-ghost fd-btn-square" @click="{{ state }} = false" aria-label="Close dialog">
+                <svg class="fd-icon-sm" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        {% if caller is defined %}
+        <div class="fd-modal-body">{{ caller() }}</div>
+        {% elif body %}
+        <div class="fd-modal-body"><p>{{ body }}</p></div>
+        {% endif %}
+
+        <div class="fd-modal-footer">
+            {% if cancel_href %}
+            <a href="{{ cancel_href }}" class="fd-btn fd-btn-secondary fd-btn-sm">{{ cancel_label }}</a>
+            {% else %}
+            <button type="button" class="fd-btn fd-btn-secondary fd-btn-sm" @click="{{ state }} = false">{{ cancel_label }}</button>
+            {% endif %}
+
+            {% if confirm_href %}
+            <a href="{{ confirm_href }}" class="fd-btn fd-btn-sm {% if danger %}fd-btn-danger{% else %}fd-btn-primary{% endif %}">{{ confirm_label }}</a>
+            {% elif confirm_action %}
+            <button type="submit" class="fd-btn fd-btn-sm {% if danger %}fd-btn-danger{% else %}fd-btn-primary{% endif %}">{{ confirm_label }}</button>
+            {% else %}
+            <button type="button" class="fd-btn fd-btn-sm {% if danger %}fd-btn-danger{% else %}fd-btn-primary{% endif %}" @click="{{ confirm_js if confirm_js else state ~ ' = false' }}">{{ confirm_label }}</button>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+{%- endmacro %}

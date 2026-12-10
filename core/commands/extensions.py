@@ -3,7 +3,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 from core.utils.extensions import upgrade_extension_database, get_current_db_version
 from core.utils.registry.extensions import EXTENSIONS_LOCATION, list_extensions
-from flask_migrate import init, migrate
+from flask_migrate import init, migrate, downgrade, history
 from core.initializations.extensions import patch_env_file, check_if_env_file_patched
 from core.utils.dependencies import install_extension_requirements
 
@@ -134,7 +134,45 @@ def create_extension(name, author):
     click.echo(f"Extension '{name}' created successfully at '{new_extension_path}'.")
     click.echo(f"You may visit http://localhost:8000/{context['extension_slug_name']} to check the extension after running the server.")
 
-    
+@extensions_group.command('history', help='Show the migration history for a specific extension.')
+@click.option('--extension', '-e', prompt='Extension Name', help='The name of the extension to show migration history for.')
+def handle_history_extension(extension):
+    extension_name = snake_case(extension)
+    extension_path = EXTENSIONS_LOCATION / extension_name
+
+    if not extension_path.is_dir():
+        click.echo(f"Extension '{extension}' not found.")
+        return
+
+    migrations_path = extension_path / 'migrations'
+
+    if not migrations_path.exists():
+        click.echo(f"Extension '{extension}' has no migrations.")
+        return
+
+    history(directory=str(migrations_path))
+
+@extensions_group.command('downgrade', help='Downgrade the database for a specific extension.')
+@click.option('--extension', '-e', prompt='Extension Name', help='The name of the extension to downgrade.')
+@click.option('--steps', '-s', default=1, help='Number of migration steps to downgrade. Default is 1.')
+def handle_downgrade_extension(extension, steps):
+    extension_name = snake_case(extension)
+    extension_path = EXTENSIONS_LOCATION / extension_name
+
+    if not extension_path.is_dir():
+        click.echo(f"Extension '{extension}' not found.")
+        return
+
+    migrations_path = extension_path / 'migrations'
+
+    if not migrations_path.exists():
+        click.echo(f"Extension '{extension}' has no migrations.")
+        return
+
+    downgrade(directory=str(migrations_path), revision='-{}'.format(steps))
+    click.echo(f"Downgraded extension '{extension}' by {steps} step(s).")
+
+
 @extensions_group.command('makemigration', help='Create a migration file for a specific extension.')
 @click.option('--extension', '-e', prompt='Extension Name', help='The name of the extension.')
 @click.option('--message', '-m', help='Short description of the change.')
